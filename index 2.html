@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servers of the Altar Schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F3F7; --card:#FFFFFF; --ink:#1B1F3B; --muted:#5C6079;
+  --red:#9E2A2B; --gold:#B08D3C; --line:#D9DCE6; --ok:#2F6B3F;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;min-height:100vh}
+header{background:var(--ink);color:#fff;padding:28px 20px 22px;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;font-size:1.6rem;line-height:1.2}
+header p{margin:6px 0 0;color:#C9CCE0;font-size:.95rem}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+h2{font-family:"Libre Caslon Text",Georgia,serif;font-size:1.2rem;margin:0 0 12px}
+h3{font-family:"Libre Caslon Text",Georgia,serif;font-size:1.05rem;margin:0 0 4px}
+label{display:block;font-size:.9rem;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:12px;font-size:1rem;border:1px solid #B9BDCC;border-radius:8px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus,button:focus-visible{outline:3px solid #7A86D6;outline-offset:1px}
+button{font-family:inherit;font-size:1rem;font-weight:600;border:0;border-radius:8px;padding:12px 16px;cursor:pointer}
+.primary{background:var(--red);color:#fff;width:100%;margin-top:16px}
+.primary:hover{background:#7F1F20}
+.ghost{background:transparent;color:var(--ink);border:1px solid #B9BDCC}
+.wide{width:100%;margin-top:12px}
+.link{background:none;border:0;color:var(--red);padding:0;text-decoration:underline;font-weight:600}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.msg{margin:12px 0 0;font-size:.92rem;min-height:1.2em}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--ok)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem;color:var(--muted)}
+.topbar span{overflow-wrap:anywhere}
+.topbar button{padding:8px 12px;flex:none}
+.item{border-left:4px solid var(--gold);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:10px}
+.item.past{opacity:.55;border-left-color:#B9BDCC}
+.item .when{font-weight:700}
+.item .who{font-family:"Libre Caslon Text",Georgia,serif;font-size:1.05rem;margin-bottom:2px}
+.item .meta{color:var(--muted);font-size:.92rem}
+.item .del{margin-top:8px;padding:6px 10px;font-size:.85rem;background:#fff;color:var(--red);border:1px solid var(--red)}
+.tag{display:inline-block;background:var(--red);color:#fff;font-family:system-ui,sans-serif;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.group{border-left:4px solid var(--gold);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:10px}
+.group ul{margin:6px 0 0;padding-left:20px}
+.group .meta{color:var(--muted);font-size:.9rem}
+.hidden{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Servers of the Altar</h1>
+  <p>Find the Masses you are scheduled to serve.</p>
+</header>
+
+<main>
+  <!-- LOGIN / SIGN UP -->
+  <section id="authView" class="card">
+    <h2 id="authTitle">Log in</h2>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" inputmode="email">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="authBtn" class="primary">Log in</button>
+    <p class="msg" id="authMsg" role="status"></p>
+    <p style="margin:8px 0 0;font-size:.92rem">
+      <span id="switchText">First time here?</span>
+      <button id="switchBtn" class="link" type="button">Create an account</button>
+    </p>
+    <p style="margin:8px 0 0;font-size:.92rem">
+      <button id="resetBtn" class="link" type="button">Forgot password?</button>
+    </p>
+  </section>
+
+  <!-- APP (after login) -->
+  <section id="appView" class="hidden">
+    <div class="topbar">
+      <span id="userEmail"></span>
+      <button id="logoutBtn" class="ghost">Log out</button>
+    </div>
+
+    <div class="card">
+      <h2>Find my schedule</h2>
+      <p class="hint">Type your name or surname. Example: Llena or Julian.</p>
+      <input id="searchInput" type="search" placeholder="Your name" autocomplete="off">
+      <button id="searchBtn" class="primary">Search</button>
+      <p class="msg" id="searchMsg" role="status"></p>
+    </div>
+    <div id="results"></div>
+
+    <!-- COORDINATOR ONLY -->
+    <div id="adminView" class="hidden">
+      <div class="card">
+        <h2>Coordinator tools</h2>
+        <p class="hint">The prepared schedule has Misa de Gallo, Misa Aguinaldo, and the Sunday Masses.</p>
+        <button id="importBtn" class="primary">Import prepared schedule</button>
+        <button id="fullBtn" class="ghost wide">Show full schedule</button>
+        <p class="msg" id="toolsMsg" role="status"></p>
+      </div>
+      <div id="fullSchedule"></div>
+
+      <div class="card">
+        <h2>Add one schedule</h2>
+        <label for="aName">Server name</label>
+        <input id="aName" type="text" placeholder="Surname, First name">
+        <div class="row">
+          <div><label for="aDate">Date</label><input id="aDate" type="date"></div>
+          <div><label for="aTime">Time</label><input id="aTime" type="time"></div>
+        </div>
+        <label for="aMass">Mass</label>
+        <input id="aMass" type="text" placeholder="Example: Misa de Gallo">
+        <label for="aChurch">Church (optional)</label>
+        <input id="aChurch" type="text" placeholder="Church or chapel name">
+        <label for="aRole">Role (optional)</label>
+        <input id="aRole" type="text" placeholder="Example: Leader">
+        <button id="addBtn" class="primary">Save schedule</button>
+        <p class="msg" id="adminMsg" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+  createUserWithEmailAndPassword, signOut, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, deleteDoc, doc, getDocs, query, where, writeBatch
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ---------- SETTINGS ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyA0XtPmw82okDHRT6djcXUbnYFGQ5Z_NJo",
+  authDomain: "servers-of-the-altar-schedule.firebaseapp.com",
+  projectId: "servers-of-the-altar-schedule",
+  storageBucket: "servers-of-the-altar-schedule.firebasestorage.app",
+  messagingSenderId: "75240683542",
+  appId: "1:75240683542:web:6dc024561bc3fbe4e01d37",
+  measurementId: "G-RM46WDV1NX"
+};
+
+// Only this account can add, import, or delete schedules.
+const ADMIN_EMAIL = "sucganghoneyfaith@gmail.com";
+
+// Prepared schedule (imported with the "Import prepared schedule" button).
+const PREPARED = [{"name":"Palamine, Krista Adriana O.","date":"2026-12-15","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Cabaron, Realy","date":"2026-12-15","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cago, Aldrian Recolito","date":"2026-12-15","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cayon, Princess Yllaine","date":"2026-12-15","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Codilla, Freanely Mae","date":"2026-12-15","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Llena, Julian Marie G.","date":"2026-12-15","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Palamine, James Anthony O.","date":"2026-12-15","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Zambrano, Ryza Emperado","date":"2026-12-15","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Juit, Melo Luis Atilano","date":"2026-12-16","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Ibale, Jean Carillo","date":"2026-12-16","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Kabingue, Kathleen Malto","date":"2026-12-16","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Lofranco, Kairos Tubeo","date":"2026-12-16","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Nuera, Cedrick R.","date":"2026-12-16","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Paculba, Jhenaira Glee P.","date":"2026-12-16","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Rara, Lian Atheno Joaquin Y Rara","date":"2026-12-16","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Sucgang, Honey Faith","date":"2026-12-16","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Marte, Lilsey C.","date":"2026-12-16","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Burtanog, Chilsay Saligumba","date":"2026-12-16","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Burtanog, Joseah Caballes","date":"2026-12-16","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Burtanog, Khaiden Chad Caballes","date":"2026-12-16","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cago, Athena Yesha C.","date":"2026-12-16","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Davis, Charles Acub","date":"2026-12-16","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Miral, Weizhley Bry M.","date":"2026-12-16","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Quibo-Quibo, Ashley Cabeltis","date":"2026-12-16","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Galope, Mary Dawn Escobio","date":"2026-12-17","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Cepeda, AG C.","date":"2026-12-17","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Del Rosario, Marlon John","date":"2026-12-17","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Emia, Abegail Castro","date":"2026-12-17","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Galope, Kharl Jacob L.","date":"2026-12-17","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Guinlamon, Ma. Sophia","date":"2026-12-17","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Juit, Mhiel Denielle Atilano","date":"2026-12-17","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Pulgo, Jhiana Chloe Montero","date":"2026-12-17","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Palamine, James Anthony O.","date":"2026-12-17","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Burtanog, Chilsay Saligumba","date":"2026-12-17","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cabaron, Realy","date":"2026-12-17","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cago, Athena Yesha C.","date":"2026-12-17","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Codilla, Freanely Mae","date":"2026-12-17","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Llena, Julian Marie G.","date":"2026-12-17","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Miral, Weizhley Bry M.","date":"2026-12-17","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Quibo-Quibo, Ashley Cabeltis","date":"2026-12-17","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Martensen, Prince Andrew G.","date":"2026-12-18","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Cepeda, PJ Erl Calubang","date":"2026-12-18","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Del Rosario, Marlon John","date":"2026-12-18","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Emia, Abegail Castro","date":"2026-12-18","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Juit, Matty Gayle A.","date":"2026-12-18","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Juit, Mhiel Denielle Atilano","date":"2026-12-18","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Tagadiad, Ely E.","date":"2026-12-18","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Tapales, Princess Jasmine Echano","date":"2026-12-18","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Zambrano, Ryza Emperado","date":"2026-12-18","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Burtanog, Joseah Caballes","date":"2026-12-18","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Burtanog, Khaiden Chad Caballes","date":"2026-12-18","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cago, Aldrian Recolito","date":"2026-12-18","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cayon, Princess Yllaine","date":"2026-12-18","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Davis, Charles Acub","date":"2026-12-18","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Marte, Lilsey C.","date":"2026-12-18","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Palamine, Krista Adriana O.","date":"2026-12-18","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Rara, Lian Atheno Joaquin Y Rara","date":"2026-12-19","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Galope, Kharl Jacob L.","date":"2026-12-19","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Guinlamon, Ma. Sophia","date":"2026-12-19","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Ibale, Jean Carillo","date":"2026-12-19","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Kabingue, Kathleen Malto","date":"2026-12-19","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Lofranco, Kairos Tubeo","date":"2026-12-19","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Paculba, Jhenaira Glee P.","date":"2026-12-19","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Sucgang, Honey Faith","date":"2026-12-19","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Cayon, Princess Yllaine","date":"2026-12-19","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Burtanog, Khaiden Chad Caballes","date":"2026-12-19","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cago, Aldrian Recolito","date":"2026-12-19","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cago, Athena Yesha C.","date":"2026-12-19","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Codilla, Freanely Mae","date":"2026-12-19","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Miral, Weizhley Bry M.","date":"2026-12-19","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Palamine, James Anthony O.","date":"2026-12-19","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Palamine, Krista Adriana O.","date":"2026-12-19","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Tagadiad, Ely E.","date":"2026-12-20","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Cepeda, AG C.","date":"2026-12-20","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Cepeda, PJ Erl Calubang","date":"2026-12-20","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Galope, Mary Dawn Escobio","date":"2026-12-20","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Juit, Melo Luis Atilano","date":"2026-12-20","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Martensen, Prince Andrew G.","date":"2026-12-20","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Pulgo, Jhiana Chloe Montero","date":"2026-12-20","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Tapales, Princess Jasmine Echano","date":"2026-12-20","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Paculba, Jhenaira Glee P.","date":"2026-12-20","time":"06:00","mass":"Sunday Mass","role":"Leader"},{"name":"Cago, Aldrian Recolito","date":"2026-12-20","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Cago, Athena Yesha C.","date":"2026-12-20","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Del Rosario, Marlon John","date":"2026-12-20","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Kabingue, Kathleen Malto","date":"2026-12-20","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Lofranco, Kairos Tubeo","date":"2026-12-20","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Nuera, Cedrick R.","date":"2026-12-20","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Palamine, James Anthony O.","date":"2026-12-20","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Guinlamon, Ma. Sophia","date":"2026-12-20","time":"10:00","mass":"Sunday Mass","role":"Leader"},{"name":"Burtanog, Khaiden Chad Caballes","date":"2026-12-20","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Cayon, Princess Yllaine","date":"2026-12-20","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Codilla, Freanely Mae","date":"2026-12-20","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Galope, Kharl Jacob L.","date":"2026-12-20","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Juit, Matty Gayle A.","date":"2026-12-20","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Palamine, Krista Adriana O.","date":"2026-12-20","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Sucgang, Honey Faith","date":"2026-12-20","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Cabaron, Realy","date":"2026-12-20","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Burtanog, Chilsay Saligumba","date":"2026-12-20","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Burtanog, Joseah Caballes","date":"2026-12-20","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Davis, Charles Acub","date":"2026-12-20","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Llena, Julian Marie G.","date":"2026-12-20","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Marte, Lilsey C.","date":"2026-12-20","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Quibo-Quibo, Ashley Cabeltis","date":"2026-12-20","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Zambrano, Ryza Emperado","date":"2026-12-20","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Sucgang, Honey Faith","date":"2026-12-21","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Del Rosario, Marlon John","date":"2026-12-21","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Guinlamon, Ma. Sophia","date":"2026-12-21","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Juit, Matty Gayle A.","date":"2026-12-21","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Kabingue, Kathleen Malto","date":"2026-12-21","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Nuera, Cedrick R.","date":"2026-12-21","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Paculba, Jhenaira Glee P.","date":"2026-12-21","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Rara, Lian Atheno Joaquin Y Rara","date":"2026-12-21","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Cago, Athena Yesha C.","date":"2026-12-21","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Burtanog, Joseah Caballes","date":"2026-12-21","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Llena, Julian Marie G.","date":"2026-12-21","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Lofranco, Kairos Tubeo","date":"2026-12-21","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Marte, Lilsey C.","date":"2026-12-21","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Martensen, Prince Andrew G.","date":"2026-12-21","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Tagadiad, Ely E.","date":"2026-12-21","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Zambrano, Ryza Emperado","date":"2026-12-21","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cepeda, AG C.","date":"2026-12-22","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Cepeda, PJ Erl Calubang","date":"2026-12-22","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Emia, Abegail Castro","date":"2026-12-22","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Ibale, Jean Carillo","date":"2026-12-22","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Juit, Melo Luis Atilano","date":"2026-12-22","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Lofranco, Kairos Tubeo","date":"2026-12-22","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Pulgo, Jhiana Chloe Montero","date":"2026-12-22","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Tapales, Princess Jasmine Echano","date":"2026-12-22","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Galope, Kharl Jacob L.","date":"2026-12-22","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Cayon, Princess Yllaine","date":"2026-12-22","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Codilla, Freanely Mae","date":"2026-12-22","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Davis, Charles Acub","date":"2026-12-22","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Juit, Matty Gayle A.","date":"2026-12-22","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Juit, Mhiel Denielle Atilano","date":"2026-12-22","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Quibo-Quibo, Ashley Cabeltis","date":"2026-12-22","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Rara, Lian Atheno Joaquin Y Rara","date":"2026-12-22","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Juit, Matty Gayle A.","date":"2026-12-23","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Galope, Kharl Jacob L.","date":"2026-12-23","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Galope, Mary Dawn Escobio","date":"2026-12-23","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Juit, Mhiel Denielle Atilano","date":"2026-12-23","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Kabingue, Kathleen Malto","date":"2026-12-23","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Martensen, Prince Andrew G.","date":"2026-12-23","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Nuera, Cedrick R.","date":"2026-12-23","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Tagadiad, Ely E.","date":"2026-12-23","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Pulgo, Jhiana Chloe Montero","date":"2026-12-23","time":"18:00","mass":"Misa Aguinaldo","role":"Leader"},{"name":"Burtanog, Chilsay Saligumba","date":"2026-12-23","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Burtanog, Khaiden Chad Caballes","date":"2026-12-23","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Cabaron, Realy","date":"2026-12-23","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Ibale, Jean Carillo","date":"2026-12-23","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Miral, Weizhley Bry M.","date":"2026-12-23","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Paculba, Jhenaira Glee P.","date":"2026-12-23","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Palamine, Krista Adriana O.","date":"2026-12-23","time":"18:00","mass":"Misa Aguinaldo","role":""},{"name":"Nuera, Cedrick R.","date":"2026-12-24","time":"04:00","mass":"Misa de Gallo","role":"Leader"},{"name":"Cepeda, PJ Erl Calubang","date":"2026-12-24","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Del Rosario, Marlon John","date":"2026-12-24","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Emia, Abegail Castro","date":"2026-12-24","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Galope, Mary Dawn Escobio","date":"2026-12-24","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Guinlamon, Ma. Sophia","date":"2026-12-24","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Sucgang, Honey Faith","date":"2026-12-24","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Tapales, Princess Jasmine Echano","date":"2026-12-24","time":"04:00","mass":"Misa de Gallo","role":""},{"name":"Davis, Charles Acub","date":"2026-12-27","time":"06:00","mass":"Sunday Mass","role":"Leader"},{"name":"Cepeda, AG C.","date":"2026-12-27","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Galope, Mary Dawn Escobio","date":"2026-12-27","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Juit, Melo Luis Atilano","date":"2026-12-27","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Juit, Mhiel Denielle Atilano","date":"2026-12-27","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Marte, Lilsey C.","date":"2026-12-27","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Tapales, Princess Jasmine Echano","date":"2026-12-27","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Zambrano, Ryza Emperado","date":"2026-12-27","time":"06:00","mass":"Sunday Mass","role":""},{"name":"Ibale, Jean Carillo","date":"2026-12-27","time":"10:00","mass":"Sunday Mass","role":"Leader"},{"name":"Burtanog, Joseah Caballes","date":"2026-12-27","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Emia, Abegail Castro","date":"2026-12-27","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Llena, Julian Marie G.","date":"2026-12-27","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Palamine, James Anthony O.","date":"2026-12-27","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Quibo-Quibo, Ashley Cabeltis","date":"2026-12-27","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Rara, Lian Atheno Joaquin Y Rara","date":"2026-12-27","time":"10:00","mass":"Sunday Mass","role":""},{"name":"Tagadiad, Ely E.","date":"2026-12-27","time":"10:00","mass":"Sunday Mass","role":""}];
+/* ------------------------------ */
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+let mode = "login";
+let isAdmin = false;
+let cache = null;
+
+function setMsg(el, text, type){ el.textContent = text || ""; el.className = "msg" + (type ? " " + type : ""); }
+
+function friendlyError(e){
+  const c = e && e.code || "";
+  if (c.includes("invalid-email")) return "That email address is not valid.";
+  if (c.includes("email-already-in-use")) return "This email already has an account. Log in instead.";
+  if (c.includes("weak-password")) return "Password must be at least 6 characters.";
+  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "Wrong email or password.";
+  if (c.includes("too-many-requests")) return "Too many tries. Wait a few minutes and try again.";
+  if (c.includes("permission-denied")) return "You do not have permission to do that.";
+  if (c.includes("network")) return "No internet connection. Try again.";
+  return "Something went wrong. Please try again.";
+}
+
+/* ---------- LOGIN / SIGN UP ---------- */
+function renderMode(){
+  const login = mode === "login";
+  $("authTitle").textContent = login ? "Log in" : "Create an account";
+  $("authBtn").textContent = login ? "Log in" : "Create account";
+  $("switchText").textContent = login ? "First time here?" : "Already have an account?";
+  $("switchBtn").textContent = login ? "Create an account" : "Log in";
+  $("password").autocomplete = login ? "current-password" : "new-password";
+  setMsg($("authMsg"), "");
+}
+$("switchBtn").onclick = () => { mode = mode === "login" ? "signup" : "login"; renderMode(); };
+
+$("authBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const pass = $("password").value;
+  if (!email || !pass){ setMsg($("authMsg"), "Enter your email and password.", "err"); return; }
+  setMsg($("authMsg"), "Please wait…");
+  try {
+    if (mode === "login") await signInWithEmailAndPassword(auth, email, pass);
+    else await createUserWithEmailAndPassword(auth, email, pass);
+  } catch (e){ setMsg($("authMsg"), friendlyError(e), "err"); }
+};
+
+$("resetBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email){ setMsg($("authMsg"), "Type your email above first, then tap Forgot password.", "err"); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    setMsg($("authMsg"), "Reset link sent. Check your email (and spam folder).", "ok");
+  } catch (e){ setMsg($("authMsg"), friendlyError(e), "err"); }
+};
+
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  cache = null;
+  if (user){
+    isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    $("authView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("adminView").classList.toggle("hidden", !isAdmin);
+    $("userEmail").textContent = "Logged in as " + user.email;
+    $("results").innerHTML = "";
+    $("fullSchedule").innerHTML = "";
+    setMsg($("searchMsg"), "");
+    setMsg($("toolsMsg"), "");
+  } else {
+    isAdmin = false;
+    $("appView").classList.add("hidden");
+    $("authView").classList.remove("hidden");
+    $("password").value = "";
+    setMsg($("authMsg"), "");
+  }
+});
+
+/* ---------- HELPERS ---------- */
+function formatDate(d){
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(y, m - 1, day).toLocaleDateString("en-PH", { weekday:"long", month:"long", day:"numeric", year:"numeric" });
+}
+function formatTime(t){
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const hh = ((h + 11) % 12) + 1;
+  return hh + ":" + String(m).padStart(2, "0") + " " + (h >= 12 ? "PM" : "AM");
+}
+function todayStr(){
+  const n = new Date();
+  return n.getFullYear() + "-" + String(n.getMonth()+1).padStart(2,"0") + "-" + String(n.getDate()).padStart(2,"0");
+}
+const norm = s => (s || "").toLowerCase().replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
+const byWhen = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
+
+async function loadAll(force){
+  if (!cache || force){
+    const snap = await getDocs(collection(db, "schedules"));
+    cache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+  return cache;
+}
+
+/* ---------- SEARCH ---------- */
+function renderResults(rows){
+  const box = $("results");
+  box.innerHTML = "";
+  const today = todayStr();
+  rows.forEach(r => {
+    const item = document.createElement("div");
+    item.className = "item" + (r.date < today ? " past" : "");
+
+    const who = document.createElement("div"); who.className = "who"; who.textContent = r.serverName;
+    if (r.role === "Leader"){
+      const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "Leader";
+      who.append(tag);
+    }
+    const when = document.createElement("div"); when.className = "when";
+    when.textContent = formatDate(r.date) + (r.time ? " at " + formatTime(r.time) : "");
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.textContent = [r.mass, r.church, r.role && r.role !== "Leader" ? r.role : ""].filter(Boolean).join(" · ");
+
+    item.append(who, when, meta);
+
+    if (isAdmin){
+      const del = document.createElement("button");
+      del.className = "del"; del.textContent = "Delete";
+      del.onclick = async () => {
+        if (!confirm("Delete this schedule?")) return;
+        try { await deleteDoc(doc(db, "schedules", r.id)); item.remove(); cache = null; }
+        catch (e){ setMsg($("searchMsg"), friendlyError(e), "err"); }
+      };
+      item.append(del);
+    }
+    box.append(item);
+  });
+}
+
+async function runSearch(){
+  const q = norm($("searchInput").value);
+  if (!q){ setMsg($("searchMsg"), "Type your name first.", "err"); return; }
+  setMsg($("searchMsg"), "Searching…");
+  $("results").innerHTML = "";
+  try {
+    const all = await loadAll(false);
+    const words = q.split(" ");
+    const rows = all.filter(r => { const n = norm(r.serverName); return words.every(w => n.includes(w)); }).sort(byWhen);
+    if (!rows.length){ setMsg($("searchMsg"), "No schedule found for that name. Check the spelling or ask your coordinator."); return; }
+    const names = new Set(rows.map(r => r.serverName));
+    const note = names.size > 1 ? " Several names match. Type more of your name to narrow it down." : "";
+    setMsg($("searchMsg"), rows.length + (rows.length === 1 ? " schedule found." : " schedules found.") + note, "ok");
+    renderResults(rows);
+  } catch (e){ setMsg($("searchMsg"), friendlyError(e), "err"); }
+}
+$("searchBtn").onclick = runSearch;
+$("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
+
+/* ---------- COORDINATOR: FULL SCHEDULE ---------- */
+$("fullBtn").onclick = async () => {
+  const box = $("fullSchedule");
+  if (box.innerHTML){ box.innerHTML = ""; $("fullBtn").textContent = "Show full schedule"; return; }
+  setMsg($("toolsMsg"), "Loading…");
+  try {
+    const all = (await loadAll(true)).slice().sort(byWhen);
+    const groups = new Map();
+    all.forEach(r => {
+      const key = r.date + "|" + (r.time || "") + "|" + r.mass;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
+    });
+    groups.forEach(list => {
+      const first = list[0];
+      const g = document.createElement("div"); g.className = "group";
+      const h = document.createElement("h3");
+      h.textContent = first.mass + " · " + formatTime(first.time);
+      const meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = formatDate(first.date) + " · " + list.length + " servers";
+      const ul = document.createElement("ul");
+      list.sort((a, b) => (b.role === "Leader") - (a.role === "Leader") || a.serverName.localeCompare(b.serverName))
+          .forEach(r => {
+            const li = document.createElement("li");
+            li.textContent = r.serverName;
+            if (r.role === "Leader"){ const t = document.createElement("span"); t.className = "tag"; t.textContent = "Leader"; li.append(t); }
+            ul.append(li);
+          });
+      g.append(h, meta, ul);
+      box.append(g);
+    });
+    $("fullBtn").textContent = "Hide full schedule";
+    setMsg($("toolsMsg"), groups.size + " Masses, " + all.length + " assignments.", "ok");
+  } catch (e){ setMsg($("toolsMsg"), friendlyError(e), "err"); }
+};
+
+/* ---------- COORDINATOR: IMPORT PREPARED SCHEDULE ---------- */
+$("importBtn").onclick = async () => {
+  if (!confirm("Import " + PREPARED.length + " assignments? This replaces any earlier prepared import. Schedules you added by hand are kept.")) return;
+  setMsg($("toolsMsg"), "Importing…");
+  try {
+    const old = await getDocs(query(collection(db, "schedules"), where("source", "==", "prepared")));
+    if (!old.empty){
+      const del = writeBatch(db);
+      old.docs.forEach(d => del.delete(d.ref));
+      await del.commit();
+    }
+    const batch = writeBatch(db);
+    PREPARED.forEach(r => {
+      batch.set(doc(collection(db, "schedules")), {
+        serverName: r.name, nameLower: r.name.toLowerCase(),
+        date: r.date, time: r.time, mass: r.mass, church: "", role: r.role, source: "prepared"
+      });
+    });
+    await batch.commit();
+    cache = null;
+    $("fullSchedule").innerHTML = ""; $("fullBtn").textContent = "Show full schedule";
+    setMsg($("toolsMsg"), "Done. " + PREPARED.length + " assignments imported.", "ok");
+  } catch (e){ setMsg($("toolsMsg"), friendlyError(e), "err"); }
+};
+
+/* ---------- COORDINATOR: ADD ONE ---------- */
+$("addBtn").onclick = async () => {
+  const name = $("aName").value.trim();
+  const date = $("aDate").value;
+  const time = $("aTime").value;
+  const mass = $("aMass").value.trim();
+  const church = $("aChurch").value.trim();
+  const role = $("aRole").value.trim();
+  if (!name || !date || !mass){ setMsg($("adminMsg"), "Name, date, and Mass are required.", "err"); return; }
+  setMsg($("adminMsg"), "Saving…");
+  try {
+    await addDoc(collection(db, "schedules"), {
+      serverName: name, nameLower: name.toLowerCase(), date, time, mass, church, role
+    });
+    cache = null;
+    setMsg($("adminMsg"), "Saved. Add another, or keep the same date and Mass for the next server.", "ok");
+    $("aName").value = ""; $("aRole").value = "";
+  } catch (e){ setMsg($("adminMsg"), friendlyError(e), "err"); }
+};
+
+renderMode();
+</script>
+</body>
+</html>
